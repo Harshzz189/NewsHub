@@ -1,140 +1,121 @@
-import { useDispatch, useSelector } from "react-redux"
-import { addToBookMarks, loadMore, rankingCategories } from "../Redux/Slice";
-import { useEffect, useState } from "react";
-import "./searchpage.css"
-export function SearchPage()
-{   
- const state=useSelector((state)=>state.users.currentUser.homePageConfigs);
-const preferences=useSelector((state)=>state.users.currentUser.preferences);
-const currentuser=useSelector((state)=>state.users.user.find((user)=>user.id===state.users.currentUser.id));
-const language=useSelector((state)=>state.users.currentUser.language);
-const user1=useSelector((state)=>state.users.currentUser);
-const [count ,setCount]=useState(0);
-const [pages,setPages]=useState([]);
-const apiresponse=user1.homePageConfigs.searchResponse;
-const dispatch=useDispatch();
-console.log(apiresponse);
-const loading=user1.homePageConfigs.loading;
-if (loading) {
+import { useDispatch, useSelector } from "react-redux";
+import "./searchpage.css";
+
+export function SearchPage() {
+  const pageData = useSelector((state) => state.pagesData.searchPage);
+  const dispatch = useDispatch();
+  console.log(pageData.data);
+  if (pageData.loading) {
     return (
-        <div
-            style={{
-                height: "80vh",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                fontSize: "22px",
-                fontWeight: "bold"
-            }}
-        >
-            Loading...
-        </div>
+      <div
+        style={{
+          height: "80vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          fontSize: "22px",
+          fontWeight: "bold",
+        }}
+      >
+        Loading...
+      </div>
     );
-}
-if (state.error) {
+  }
+
+  if (pageData.error) {
     return (
-        <div
-            style={{
-                height: "80vh",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                flexDirection: "column",
-                gap: "15px"
-            }}
-        >
-            <h2>Couldn't fetch search results.</h2>
+      <div
+        style={{
+          height: "80vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "column",
+          gap: "15px",
+        }}
+      >
+        <h2>Couldn't fetch search results.</h2>
 
-            <p>{state.error}</p>
+        <p>{error}</p>
 
-            <button
-                onClick={() => window.location.reload()}
-            >
-                Retry
-            </button>
-        </div>
+        <button onClick={() => window.location.reload()}>Retry</button>
+      </div>
     );
-}
-if (!apiresponse?.articles?.length) {
+  }
+
+  if (pageData.data?.length === 0) {
     return (
-        <div
-            style={{
-                height: "80vh",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                flexDirection: "column",
-                gap: "15px"
-            }}
-        >
-            <h2>No Articles Found</h2>
+      <div
+        style={{
+          height: "80vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "column",
+          gap: "15px",
+        }}
+      >
+        <h2>No Articles Found</h2>
 
-            <p>
-                Try searching with a different keyword.
-            </p>
-        </div>
+        <p>Try searching with a different keyword.</p>
+      </div>
     );
-}
-else
-return (
-  <div>
-    <div className="search-page-header">
-      <h2 className="search-result-title">
-        Results for "{apiresponse?.query || "Search"}"
-      </h2>
+  } else
+    return (
+      <div>
+        <div className="search-page-header">
+          <h2 className="search-result-title">Results for search</h2>
 
-      <p className="search-result-count">
-        {apiresponse?.articles?.length} Articles Found
-      </p>
-    </div>
+          <p className="search-result-count">
+            {pageData.data?.length} Articles Found
+          </p>
+        </div>
 
-    <div className="search-display-block">
-      {apiresponse?.articles?.map((article, index) => {
-        return (
-          <div
-            className="search-article-container"
-            key={index}
-          >
-            <img
-              className="search-card-image"
-              src={article.image}
-              alt={article.title}
-            />
+        <div className="search-display-block">
+          {pageData.data?.map((article) => {
+            return (
+              <div className="search-article-container" key={article.id}>
+                <img
+                  className="search-card-image"
+                  src={
+                    article.fields?.thumbnail ||
+                    "https://via.placeholder.com/350x240?text=No+Image"
+                  }
+                  alt={article.webTitle}
+                />
 
-            <div className="search-card-content">
-              <h2 className="search-card-title">
-                {article.title}
-              </h2>
+                <div className="search-card-content">
+                  <h2 className="search-card-title">{article.webTitle}</h2>
 
-              <p className="search-card-description">
-                {article.description}
-              </p>
+                  <p className="search-card-description">
+                    {article.fields?.trailText || "Description unavailable."}
+                  </p>
 
-              <div className="search-card-footer">
-                <span
-                  className="search-card-source"
-                  style={{
-                    color: "#666",
-                    fontWeight: "bold",
-                  }}
-                >
-                  {article.source?.name}
-                </span>
+                  <div className="search-card-footer">
+                    <span
+                      className="search-card-source"
+                      style={{
+                        color: "#666",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      The Guardian
+                    </span>
 
-                <a
-                  className="search-card-link"
-                  href={article.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Read More →
-                </a>
+                    <a
+                      className="search-card-link"
+                      href={article.webUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Read More →
+                    </a>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
+            );
+          })}
+        </div>
+      </div>
+    );
 }

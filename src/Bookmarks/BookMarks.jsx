@@ -1,115 +1,95 @@
-import { useSelector,useDispatch } from "react-redux"
-import { deleteFromBookMark } from "../Redux/Slice";
-import { hindiTranslations } from "../Data/Languageguid";
-import './bookmarks.css'
-export function Bookmarks()
-{     
-     
-    const currentuser=useSelector((state)=>state.users.user.find((user)=>user.id===state.users.currentUser.id));
-    const dispatch=useDispatch();
-    const language=useSelector((state)=>state.users.currentUser.language);
-    if (currentuser.bookMarks.length === 0) {
-    return (
-        <div className="bookmarks-conatiner-default"
-        >
-            <h2 className="default-content">
-    {language[0] === "eg"
-        ? "No Bookmarked Articles"
-        : "कोई बुकमार्क किए गए लेख नहीं"}
-</h2>
+import { useSelector, useDispatch } from "react-redux";
+import "./bookmarks.css";
+import { deleteBookMark } from "../slices/userSlice";
 
-<p className="user-suggestion">
-    {language[0] === "eg"
-        ? "Start building your personal reading collection. Bookmark articles from Home or Search, and they'll appear here instantly."
-        : "अपना व्यक्तिगत पढ़ने का संग्रह बनाना शुरू करें। होम या सर्च से लेखों को बुकमार्क करें, वे तुरंत यहाँ दिखाई देंगे।"}
-</p>
-        </div>
+export function Bookmarks() {
+  const bookMarks = useSelector((state) => state.userData.Data.bookMarks);
+  const dispatch = useDispatch();
+
+  if (bookMarks.length === 0) {
+    return (
+      <div className="bookmarks-conatiner-default">
+        <h2 className="default-content">No Bookmarked Articles</h2>
+
+        <p className="user-suggestion">
+          Start building your personal reading collection. Bookmark articles
+          from Home or Search, and they'll appear here instantly.
+        </p>
+      </div>
     );
-}
-    function handleDelete(category,article)
-     {
-        dispatch(deleteFromBookMark({category:category,article:article}))  
-     }
-    return (
-  <div className="BookMarks-container"
-  >
-    <div className="bookmark-header">
-    <h1 className="bookmark-title"><i class="fa-solid fa-bookmark"></i> Bookmarks</h1>
+  }
 
-  <p className="bookmark-subtitle">
-    Your personal collection of saved articles, organized by category for quick access.
-  </p>
-</div>
+  function handleDelete(category, article) {
+    dispatch(deleteBookMark({ category: category, article: article }));
+  }
 
-    {currentuser.bookMarks.map((ele) => {
-      return (
-        <div className="Bookmarked-article"
-          key={ele.category}
-        >
-          <h2 className="category-title"
-          >
-            {language[0] === "eg"
-              ? ele.category
-              : hindiTranslations[ele.category.toLowerCase()]}
-          </h2>
+  return (
+    <div className="BookMarks-container">
+      <div className="bookmark-header">
+        <h1 className="bookmark-title">
+          <i className="fa-solid fa-bookmark"></i> Bookmarks
+        </h1>
 
-          <div className="Category-articles"
-          >
-            {ele.articles.map((article) => {
-              return (
-                <div className="Article"
-                  key={article.url}
-                >
-                  <img className="article-image"
-                    src={
-                      article.image ||
-                      "https://via.placeholder.com/350x180?text=No+Image"
-                    }
-                    alt={article.title}
-                  />
-                  <div className="article-data-div"
-                  >
-                    <h3 className="article-title"
-                    >
-                      {article.title}
-                    </h3>
+        <p className="bookmark-subtitle">
+          Your personal collection of saved articles, organized by category for
+          quick access.
+        </p>
+      </div>
 
-                    <p className="article-description"
-                    >
-                      {article.description
-                        ? article.description.slice(0, 100) + "..."
-                        : "Description unavailable."}
-                    </p>
-                    <div className="article-bottom-div"
-                    >
-                      <button className="remove-bookmark"
-                        onClick={() => {
-                          handleDelete(ele.category, article);
-                        }}
-                      >
-                        {language[0] === "eg"
-                          ? "🗑 Remove"
-                          : hindiTranslations["delete"]}
-                      </button>
+      {bookMarks.map((ele) => {
+        return (
+          <div className="Bookmarked-article" key={ele.category}>
+            <h2 className="category-title">{ele.category}</h2>
 
-                      <a className="article-src"
-                        href={article.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {language[0] === "eg"
-                          ? "Read Article →"
-                          : hindiTranslations["read more →"]}
-                      </a>
+            <div className="Category-articles">
+              {ele.articles.map((article) => {
+                return (
+                  <div className="Article" key={article.id}>
+                    <img
+                      className="article-image"
+                      src={
+                        article.fields?.thumbnail ||
+                        "https://via.placeholder.com/350x180?text=No+Image"
+                      }
+                      alt={article.webTitle}
+                    />
+
+                    <div className="article-data-div">
+                      <h3 className="article-title">{article.webTitle}</h3>
+
+                      <p className="article-description">
+                        {article.fields?.trailText
+                          ? article.fields.trailText.slice(0, 100) + "..."
+                          : "Description unavailable."}
+                      </p>
+
+                      <div className="article-bottom-div">
+                        <button
+                          className="remove-bookmark"
+                          onClick={() => {
+                            handleDelete(ele.category, article);
+                          }}
+                        >
+                          🗑 Remove
+                        </button>
+
+                        <a
+                          className="article-src"
+                          href={article.webUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Read Article →
+                        </a>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      );
-    })}
-  </div>
-);
+        );
+      })}
+    </div>
+  );
 }
