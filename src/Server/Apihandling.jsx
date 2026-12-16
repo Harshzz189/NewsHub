@@ -66,16 +66,16 @@ export const searchPageLink = createAsyncThunk(
   },
 );
 export const apiDataLink = createAsyncThunk(
-  "homePageFetch",
+  "homePageFetch/ranking",
   async ({ subCategory, query, page }, thunkApi) => {
     try {
       const response = await axios.get(
-        `https://content.guardianapis.com/search?q=${query}&page=1&show-fields=thumbnail,trailText,lastModified&api-key=8c3243d5-1317-4978-b8d2-5e47650fb3c4`,
+        `https://content.guardianapis.com/search?q=${query}&page=${Number(page) + 1}&show-fields=thumbnail,trailText,lastModified&api-key=8c3243d5-1317-4978-b8d2-5e47650fb3c4`,
       );
       return {
         data: response.data.response.results,
         subCategory,
-        page,
+        page: Number(page) + 1,
       };
     } catch (error) {
       return thunkApi.rejectWithValue({

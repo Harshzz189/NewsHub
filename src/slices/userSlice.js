@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { apiCategories } from "../Data/categories";
-import { Loginpage } from "../login/loginpage";
+import { apiDataLink } from "../Server/Apihandling";
 
 const initialState = JSON.parse(localStorage.getItem("userData")) || {
   usersData: [],
@@ -162,7 +162,6 @@ const bookMarkReducers = {
     state.Data = user1.Data;
   },
 };
-
 const userSlice = createSlice({
   name: "userData",
   initialState,
@@ -170,6 +169,23 @@ const userSlice = createSlice({
     ...reducers,
     ...bookMarkReducers,
     ...userReducers,
+  },
+  extraReducers: (builder) => {
+    builder.addCase(apiDataLink.fulfilled, (state, action) => {
+      const category = state.Data.preferences.find((item) =>
+        item.subCategories.some(
+          (subItem) => subItem.title === action.payload.subCategory,
+        ),
+      );
+
+      const currentSubCategory = category?.subCategories.find(
+        (item) => item.title === action.payload.subCategory,
+      );
+
+      if (currentSubCategory) {
+        currentSubCategory.articles.page = action.payload.page;
+      }
+    });
   },
 });
 

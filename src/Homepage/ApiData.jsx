@@ -1,29 +1,34 @@
 import { useDispatch, useSelector } from "react-redux";
 import { addToBookMark } from "../slices/userSlice";
-import { apiCategories } from "../Data/categories";
-import { apiDataLink, homePageLink } from "../Server/Apihandling";
+import { apiDataLink } from "../Server/Apihandling";
+import { useState } from "react";
 
 export function ApiData({ item, index }) {
   const dispatch = useDispatch();
-  const preferences = useSelector((state) => state.userData.Data.preferences);
+  const interests = useSelector((state) => state.userData.Data.interests);
+  const [count, setCount] = useState(0);
   function handleBookMark({ article, category }) {
     dispatch(addToBookMark({ article, category }));
   }
   function handleSeeMore(values) {
-    const category = preferences.find((item) =>
-      item.subCategories.map((subItem) => subItem.title === values),
-    );
-    console.log(category);
-    const currentSubCategory = category.subCategories.find(
-      (item) => item.title.toString() === values.title.toString(),
-    );
-    dispatch(
-      apiDataLink({
-        subCategory: currentSubCategory,
-        query: currentSubCategory.query,
-        page: currentSubCategory.articles.page,
-      }),
-    );
+    if (count === 0) {
+      setCount(5);
+    } else {
+      const index = interests.findIndex((item) =>
+        item.subCategories.find((subItem) => subItem.title === values.title),
+      );
+      const currentSubCategory = interests[index].subCategories.find(
+        (item) => item.title.toString() === values.title.toString(),
+      );
+      dispatch(
+        apiDataLink({
+          subCategory: currentSubCategory.title,
+          query: currentSubCategory.query,
+          page: currentSubCategory.articles.page,
+        }),
+      );
+      setCount(0);
+    }
   }
   return (
     <section className="category-div" key={index}>
@@ -41,7 +46,7 @@ export function ApiData({ item, index }) {
       </div>
 
       <div className="hp-articles-div">
-        {item?.data?.map((card, cardIndex) => {
+        {item?.data?.slice(count, count + 4).map((card, cardIndex) => {
           return (
             <article className="article-hp" key={card.id || cardIndex}>
               {card.fields?.thumbnail && (

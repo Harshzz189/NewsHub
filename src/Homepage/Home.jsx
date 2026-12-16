@@ -30,7 +30,7 @@ export function Homepage() {
   const category = useSelector((state) => state.userData.Data.preferences);
   const [currentSubCategory, setCurrentSubCategory] = useState(null);
   const homepage = useSelector((state) => state.homepageData);
-
+  console.log(homepage.data);
   useEffect(() => {
     if (Number(homepage.index) < currentSubCategory?.length) {
       dispatch(
