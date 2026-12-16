@@ -162,6 +162,27 @@ const bookMarkReducers = {
     state.Data = user1.Data;
   },
 };
+const scoringReducer = {
+  actionScore: (state, action) => {
+    const category = state.Data.preferences.find((item) =>
+      item.subCategories.find(
+        (subItem) => subItem.title === action.payload.subCategory,
+      ),
+    );
+    const currentSubCategory = category?.subCategories.find(
+      (item) => item.title === action.payload.subCategory,
+    );
+    if (currentSubCategory) {
+      if (action.payload.type === "seeMore") {
+        currentSubCategory.count += 3;
+        category.category.count += 1;
+      } else {
+        currentSubCategory.count += 5;
+        category.category.count += 2;
+      }
+    }
+  },
+};
 const userSlice = createSlice({
   name: "userData",
   initialState,
@@ -169,21 +190,31 @@ const userSlice = createSlice({
     ...reducers,
     ...bookMarkReducers,
     ...userReducers,
+    ...scoringReducer,
   },
   extraReducers: (builder) => {
     builder.addCase(apiDataLink.fulfilled, (state, action) => {
       const category = state.Data.preferences.find((item) =>
-        item.subCategories.some(
+        item.subCategories.find(
           (subItem) => subItem.title === action.payload.subCategory,
         ),
       );
-
       const currentSubCategory = category?.subCategories.find(
         (item) => item.title === action.payload.subCategory,
       );
-
+      const interestCategory = state.Data.interests.find((item) =>
+        item.subCategories.find(
+          (subItem) => subItem.title === action.payload.subCategory,
+        ),
+      );
+      const currentInterest = interestCategory?.subCategories.find(
+        (item) => item.title === action.payload.subCategory,
+      );
       if (currentSubCategory) {
         currentSubCategory.articles.page = action.payload.page;
+      }
+      if (currentInterest) {
+        currentInterest.articles.page = action.payload.page;
       }
     });
   },
@@ -198,4 +229,5 @@ export const {
   addUser,
   loginUser,
   logoutUser,
+  actionScore,
 } = userSlice.actions;

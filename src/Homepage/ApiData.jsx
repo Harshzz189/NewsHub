@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import { addToBookMark } from "../slices/userSlice";
+import { actionScore, addToBookMark } from "../slices/userSlice";
 import { apiDataLink } from "../Server/Apihandling";
 import { useState } from "react";
 
@@ -8,18 +8,22 @@ export function ApiData({ item, index }) {
   const interests = useSelector((state) => state.userData.Data.interests);
   const [count, setCount] = useState(0);
   function handleBookMark({ article, category }) {
+    dispatch(actionScore({ type: "bookMark", subCategory: category }));
     dispatch(addToBookMark({ article, category }));
   }
   function handleSeeMore(values) {
+    const index = interests.findIndex((item) =>
+      item.subCategories.find((subItem) => subItem.title === values.title),
+    );
+    const currentSubCategory = interests[index].subCategories.find(
+      (item) => item.title.toString() === values.title.toString(),
+    );
+    dispatch(
+      actionScore({ type: "seeMore", subCategory: currentSubCategory.title }),
+    );
     if (count === 0) {
       setCount(5);
     } else {
-      const index = interests.findIndex((item) =>
-        item.subCategories.find((subItem) => subItem.title === values.title),
-      );
-      const currentSubCategory = interests[index].subCategories.find(
-        (item) => item.title.toString() === values.title.toString(),
-      );
       dispatch(
         apiDataLink({
           subCategory: currentSubCategory.title,
